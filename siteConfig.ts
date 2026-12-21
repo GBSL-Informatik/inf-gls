@@ -161,6 +161,7 @@ const getSiteConfig: SiteConfigProvider = () => {
             sidebarCollapsible: true
         },
         blog: {},
+        dynamicRoutes: cmsConfig.dynamicRoutes,
         apiDocumentProviders: [
             require.resolve('@tdev/netpbm-graphic/register'),
             require.resolve('@tdev/text-message/register'),
