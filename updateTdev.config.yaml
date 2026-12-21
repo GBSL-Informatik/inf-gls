@@ -49,8 +49,8 @@ trackedElements:
     dst: static/bry-libs
   - src: static/pyodide.sw.js
     dst: static/pyodide.sw.js
-  - src: src/theme/AnnouncementBar/
-    dst: src/theme/AnnouncementBar/
+  - src: packages/hfr/github-cms/
+    dst: packages/hfr/github-cms/
 watchedElements:
   - .babel.config.js
   - package.json

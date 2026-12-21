@@ -2,22 +2,34 @@
 // Use it to override or extend your app configuration.
 
 import { mdiSourceCommit } from '@mdi/js';
+import type { PluginOptions as PyodidePluginOptions } from '@tdev/pyodide-code/plugin';
 import type { SiteConfigProvider } from '@tdev/siteConfig/siteConfig';
+import path from 'node:path';
+import { themes as prismThemes } from 'prism-react-renderer';
+import { githubCmsConfig } from './packages/hfr/github-cms/plugin';
+import {
+    recommendedBeforeDefaultRemarkPlugins,
+    recommendedRehypePlugins,
+    recommendedRemarkPlugins
+} from './src/siteConfig/markdownPluginConfigs';
 import {
     accountSwitcher,
     loginProfileButton,
+    personalSpaceOverlay,
     requestTarget,
-    taskStateOverview,
-    devModeAccessLocalFS,
-    personalSpaceOverlay
+    taskStateOverview
 } from './src/siteConfig/navbarItems';
 import { brythonCodePluginConfig, yamlLoaderPluginConfig } from './src/siteConfig/pluginConfigs';
-import { themes as prismThemes } from 'prism-react-renderer';
-import type { PluginOptions as PyodidePluginOptions } from '@tdev/pyodide-code/plugin';
-import path from 'node:path';
 
 const GIT_COMMIT_SHA = process.env.GITHUB_SHA || Math.random().toString(36).substring(7);
 const getSiteConfig: SiteConfigProvider = () => {
+    const cmsConfig = githubCmsConfig({
+        pages: {},
+        remarkPlugins: recommendedRemarkPlugins,
+        rehypePlugins: recommendedRehypePlugins,
+        beforeDefaultRemarkPlugins: recommendedBeforeDefaultRemarkPlugins,
+        devOnly: true
+    });
     return {
         title: 'Informatik',
         tagline: 'gls - Gymnasium Biel-Seeland',
@@ -32,14 +44,15 @@ const getSiteConfig: SiteConfigProvider = () => {
         personalSpaceDocRootId: 'e1097f86-c945-4c06-81cd-bb52c8811cb8',
         navbarItems: [
             taskStateOverview,
-            devModeAccessLocalFS,
             accountSwitcher,
             requestTarget,
             personalSpaceOverlay,
             loginProfileButton
         ],
         showEditThisPage: 'teachers',
-        showEditThisPageOptions: ['github', 'github-dev'],
+        showEditThisPageOptions: ['github', 'github-dev', 'cms'],
+        editThisPageCmsUrl: 'https://teaching-dev.gbsl.website/cms',
+        editThisPageCmsNewTab: true,
         tdevConfig: {
             taskStateOverview: {
                 hideTeachers: true
@@ -136,7 +149,8 @@ const getSiteConfig: SiteConfigProvider = () => {
                     ]
                 } satisfies PyodidePluginOptions
             ],
-            yamlLoaderPluginConfig
+            yamlLoaderPluginConfig,
+            ...cmsConfig.plugins
         ],
         docs: {
             lastVersion: 'current',
@@ -153,7 +167,8 @@ const getSiteConfig: SiteConfigProvider = () => {
             require.resolve('@tdev/pyodide-code/register'),
             require.resolve('@tdev/brython-code/register'),
             require.resolve('@tdev/webserial/register'),
-            require.resolve('@tdev/page-read-check/register')
+            require.resolve('@tdev/page-read-check/register'),
+            ...cmsConfig.apiDocumentProviders
         ]
     };
 };
